@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Admin - Commandes</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+  .commande { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+  .commande h3 { margin: 0 0 8px 0; }
+  ul { margin: 5px 0; }
+</style>
+</head>
+<body>
+
+<h1>Commandes reçues</h1>
+    <h2>Ajouter un produit</h2>
+    <input id="p-nom" placeholder="Nom du produit">
+    <input id="p-prix" type="number" placeholder="Prix">
+    <input id="p-stock" type="number" placeholder="Stock">
+    <select id="p-categorie">
+        <option value="1">Alimentation</option>
+        <option value="2">Boissons</option>
+        <option value="3">Vêtements</option>
+    </select>
+    <button onclick="ajouterProduit()">Ajouter</button>
+    <p id="p-message"></p>
+<div id="liste">Chargement...</div>
+
+<script>
+async function charger() {
+  const repProduits = await fetch('http://127.0.0.1:8000/api/produits');
+  const produits = await repProduits.json();
+
+  const repCommandes = await fetch('http://127.0.0.1:8000/api/commandes');
+  const commandes = await repCommandes.json();
+
+  let html = '';
+
+  commandes.forEach(c => {
+    html += '<div class="commande">';
+    html += '<h3>Commande n°' + c.id + ' - ' + c.nom_client + '</h3>';
+    html += '<p>Téléphone : ' + c.telephone + '</p>';
+    html += '<p>Date : ' + new Date(c.created_at).toLocaleString('fr-FR') + '</p>';
+    const couleurs = { en_attente: 'orange', confirmee: 'blue', livree: 'green', annulee: 'red' };
+    html += '<p>Statut : <strong style="color:' + (couleurs[c.statut] || 'black') + '">' + c.statut + '</strong></p>';
+    html += '<ul>';
+
+    if (c.articles) {
+      c.articles.forEach(a => {
+        const p = produits.find(prod => prod.id === a.id);
+        const nom = p ? p.nom : 'Produit ' + a.id;
+        html += '<li>' + nom + ' x' + a.quantite + '</li>';
+      });
+    } else {
+      html += '<li>Aucun article</li>';
+    }
+
+    html += '</ul>';
+    html += '<p><strong>Total : ' + c.total + ' FCFA</strong></p>';
+    html += '<button onclick="changerStatut(' + c.id + ', \'confirmee\')">Confirmer</button> ';
+    html += '<button onclick="changerStatut(' + c.id + ', \'livree\')">Livrée</button> ';
+    html += '<button onclick="changerStatut(' + c.id + ', \'annulee\')">Annuler</button>';
+    html += '<button onclick="supprimer(' + c.id + ')">Supprimer</button>';
+    html += '</div>';
+  });
+
+  document.getElementById('liste').innerHTML = html;
+}
+async function changerStatut(id, statut) {
+  await fetch('http://127.0.0.1:8000/api/commandes/' + id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ statut: statut })
+  });
+    charger();
+}
+
+charger();
+    async function ajouterProduit() {
+        const reponse = await fetch('/api/produits', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                nom: document.getElementById('p-nom').value,
+                prix: document.getElementById('p-prix').value,
+                stock: document.getElementById('p-stock').value,
+                categorie_id: document.getElementById('p-categorie').value
+            })
+        });
+        const message = document.getElementById('p-message');
+        if (reponse.ok) {
+            message.textContent = 'Produit ajouté !';
+            message.style.color = 'green';
+        } else {
+            message.textContent = 'Erreur : vérifie les champs.';
+            message.style.color = 'red';
+        }
+    }
+        async function supprimer(id) {
+        if (!confirm('Supprimer la commande n°' + id + ' ?')) return;
+        await fetch('/api/commandes/' + id, { method: 'DELETE' });
+        charger();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AG Market - Accueil</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;margin:0}
+header{background:#0a7a42;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;font-weight:bold;margin-left:15px}
+.hero{background:white;text-align:center;padding:40px 20px}
+.hero h1{color:#0a7a42;font-size:36px;margin:0}
+.hero p{color:#555}
+.btn{display:inline-block;background:#0a7a42;color:white;padding:12px 25px;border-radius:5px;text-decoration:none;font-weight:bold;margin-top:15px}
+section{padding:20px}
+#produits{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px}
+.carte{background:white;padding:15px;border-radius:10px;box-shadow:0 2px 5px #ccc}
+.prix{color:#0a7a42;font-weight:bold;font-size:20px}
+footer{text-align:center;color:#888;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:22px;font-weight:bold">🛒 AG Market</div>
+  <nav>
+    <a href="accueil.html">Accueil</a>
+    <a href="boutique.html">Boutique</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Bienvenue sur AG Market</h1>
+  <p>Alimentation, boissons et vêtements, au meilleur prix.</p>
+  <a class="btn" href="boutique.html">Voir la boutique</a>
+</div>
+
+<section>
+  <h2>Nos catégories</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;max-width:1000px;margin:auto;padding:20px">
+    <div style="background:white;padding:30px;border-radius:12px;text-align:center">
+    <img src="/images/alimentaire.jpg" style="width:100%;height:180px;object-fit:cover;border-radius:10px">    
+      <h3>Alimentaire</h3>
+      <p>Riz, huile, sucre et produits de base</p>
+      <a class="btn" href="boutique.html?categorie=Alimentation">Voir</a>
+    </div>
+    <div style="background:white;padding:30px;border-radius:12px;text-align:center">
+     <img src="/images/boissons.jpg" style="width:100%;height:180px;object-fit:cover;border-radius:10px">    
+      <h3>Boissons</h3>
+      <p>Sodas et boissons fraîches</p>
+      <a class="btn" href="boutique.html?categorie=Boissons">Voir</a>
+    </div>
+    <div style="background:white;padding:30px;border-radius:12px;text-align:center">
+         <img src="/images/vetements.jpg" style="width:100%;height:180px;object-fit:cover;border-radius:10px">
+      <h3>Vêtements</h3>
+      <p>Pantalons palazzo et mode</p>
+      <a class="btn" href="boutique.html?categorie=Vêtements">Voir</a>
+    </div>
+  </div>
+</section>
+<footer>AG Market - Merci de votre confiance</footer>
+</body>
+</html>

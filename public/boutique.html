@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>AG Market</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;margin:0;padding:20px}
+h1{text-align:center;color:#0a7a42}
+#produits{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px}
+.carte{background:white;padding:15px;border-radius:10px;box-shadow:0 2px 5px #ccc}
+.prix{color:#0a7a42;font-weight:bold;font-size:20px}
+button{background:#0a7a42;color:white;border:0;padding:10px;width:100%;border-radius:5px;cursor:pointer}
+#panier{background:white;margin-top:25px;padding:15px;border-radius:10px}
+.ligne{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.ligne button{width:auto;background:#c0392b;padding:5px 10px}
+input{width:100%;padding:10px;margin:5px 0;box-sizing:border-box}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.ligne span:first-child{flex:1}
+button.qte{background:#2e6b4f;color:white;border:none;width:26px;height:26px;border-radius:6px;cursor:pointer;font-weight:bold}
+</style>
+</head>
+<body>
+<header style="background:#0a7a42;color:white;padding:15px 20px;display:flex;justify-content:space-between">
+  <div style="font-size:22px;font-weight:bold">🛒 AG Market</div>
+  <nav>
+    <a href="accueil.html" style="color:white;text-decoration:none;font-weight:bold;margin-left:15px">Accueil</a>
+    <a href="boutique.html" style="color:white;text-decoration:none;font-weight:bold;margin-left:15px">Boutique</a>
+  </nav>
+</header>
+<h1>🛒 AG Market</h1>
+<div id="produits">Chargement...</div>
+
+<div id="panier">
+  <h2>Mon panier</h2>
+  <div id="liste-panier">Panier vide</div>
+  <h3>Total : <span id="total">0</span> FCFA</h3>
+  <input id="nom_client" placeholder="Ton nom">
+  <input id="telephone" placeholder="Ton téléphone">
+  <button onclick="commander()">Commander</button>
+</div>
+
+<script>
+let produits = [];
+let panier = JSON.parse(localStorage.getItem('panier') || '[]');
+
+fetch('/api/produits')
+.then(r => r.json())
+.then(data => {
+  produits = data;
+  const cat = new URLSearchParams(location.search).get('categorie');
+ if (cat) { const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); data = data.filter(p => norm(p.categorie.nom) === norm(cat)); }
+  document.getElementById('produits').innerHTML = data.map(p => `
+  <div class="carte">
+     <img src="/${p.photo}" style="width:100%;height:180px;object-fit:cover;border-radius:10px">
+      <h3>${p.nom}</h3>
+      <p>${p.description || ''}</p>
+      <p><small>${p.categorie ? p.categorie.nom : ''} - Stock: ${p.stock}</small></p>
+      <p class="prix">${p.prix} FCFA</p>
+      <button onclick="ajouter(${p.id})">Ajouter au panier</button>
+    </div>
+  `).join('');
+  afficherPanier();
+});
+
+function ajouter(id){
+  let item = panier.find(i => i.id === id);
+  if(item) item.quantite++;
+  else panier.push({id:id, quantite:1});
+  sauvegarder();
+}
+function retirer(id){
+  panier = panier.filter(i => i.id !== id);
+  sauvegarder();
+}
+function changerQuantite(id, delta){
+  let item = panier.find(i => i.id === id);
+  if(!item) return;
+  item.quantite += delta;
+  if(item.quantite <= 0) panier = panier.filter(i => i.id !== id);
+  sauvegarder();
+}
+function sauvegarder(){
+  localStorage.setItem('panier', JSON.stringify(panier));
+  afficherPanier();
+}
+function afficherPanier(){
+  let total = 0;
+  if(panier.length === 0){
+    document.getElementById('liste-panier').innerHTML = 'Panier vide';
+  } else {
+    document.getElementById('liste-panier').innerHTML = panier.map(item => {
+      let p = produits.find(x => x.id === item.id);
+      if(!p) return '';
+      total += p.prix * item.quantite;
+      return `<div class="ligne">
+      <span>${p.nom} <button class="qte" onclick="changerQuantite(${p.id}, -1)">-</button> ${item.quantite} <button class="qte" onclick="changerQuantite(${p.id}, 1)">+</button></span>
+      <span>${p.prix * item.quantite} FCFA</span>
+      <button onclick="retirer(${p.id})">x</button>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('total').textContent = total;
+}
+function commander(){
+  if(panier.length === 0) return alert('Ton panier est vide');
+  let nom = document.getElementById('nom_client').value;
+  let tel = document.getElementById('telephone').value;
+  let total = document.getElementById('total').textContent;
+  if(!nom || !tel) return alert('Mets ton nom et ton téléphone');
+
+  fetch('/api/commandes', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Accept':'application/json'},
+    body: JSON.stringify({nom_client:nom, telephone:tel, articles:panier, total:total, statut:'en_attente'})
+  })
+  .then(r => r.json())
+  .then(data => {
+    
+    alert('Commande enregistrée ! Numéro : ' + data.id);
+    panier = [];
+    sauvegarder();
+  })
+  .catch(() => alert('Erreur commande'));
+}
+</script>
+</body>
+</html>
